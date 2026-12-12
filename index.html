@@ -310,6 +310,25 @@ html[data-theme="dark"] .ym-online { color: var(--ym-accent); }
 }
 .ym-theme button[data-active="true"] { background: var(--ym-surface); color: var(--ym-ink); font-weight: 600; }
 
+/* ---------- lecture grid ---------- */
+.ym-lec-count { font-size: 10px; color: var(--ym-ink-3); }
+.ym-ring {
+    flex: none; width: 46px; height: 46px; border-radius: 50%;
+    background: conic-gradient(var(--ym-accent) var(--p, 0%), var(--ym-pale) 0);
+    position: relative; display: grid; place-items: center;
+}
+.ym-ring::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--ym-surface); }
+.ym-ring span { position: relative; font-size: 10px; font-weight: 600; }
+.ym-lec-grid { display: flex; flex-wrap: wrap; gap: 4px; }
+.ym-lec {
+    width: 34px; height: 34px; border-radius: 9px; padding: 0;
+    border: 1px solid var(--ym-line); background: var(--ym-surface);
+    color: var(--ym-ink-2); font-size: 12px; cursor: pointer;
+}
+.ym-lec[data-done="true"] { background: var(--ym-accent); border-color: var(--ym-accent); color: #fff; font-weight: 600; }
+.ym-lec-actions { display: flex; gap: 4px; margin-inline-start: auto; }
+html[data-theme="dark"] .ym-lec[data-done="true"] { color: #171614; }
+
 </style>
 </head>
 <body>
@@ -421,6 +440,7 @@ html[data-theme="dark"] .ym-online { color: var(--ym-accent); }
             goal: 5,
             theme: 'auto',
             exams: {},
+            lectures: {},
             items: items
         };
     }
@@ -443,6 +463,7 @@ html[data-theme="dark"] .ym-online { color: var(--ym-accent); }
             base.theme = parsed.theme || 'auto';
             base.goal = typeof parsed.goal === 'number' ? parsed.goal : 0;
             base.exams = parsed.exams || {};
+            base.lectures = parsed.lectures || {};
             base.items = parsed.items || base.items;
             for (var m = 1; m <= 12; m++) if (!Array.isArray(base.items[m])) base.items[m] = [];
             return base;
@@ -470,6 +491,8 @@ html[data-theme="dark"] .ym-online { color: var(--ym-accent); }
     }
 
     function itemsOf(m) { return state.items[m] || []; }
+    function lecturesOf(id) { return state.lectures[id] || []; }
+    function setLectures(id, arr) { state.lectures[id] = arr; save(); render(); }
     function setItems(m, list) { state.items[m] = list; save(); render(); }
 
     function allItems() {
@@ -845,11 +868,20 @@ html[data-theme="dark"] .ym-online { color: var(--ym-accent); }
         var closest = st.filter(function (s) { return s.total > 0 && s.done > 0; }).sort(function (a, b) { return b.pct - a.pct; })[0];
         var html = '<section class="ym-card"><div class="ym-card-head"><div class="ym-card-title">تقدم المواد</div><div class="ym-card-value">' + (closest ? 'الأقرب للخلاص: ' + closest.label : 'مفيش تقدم لسه') + '</div></div><div class="ym-subjects">';
         st.forEach(function (s) {
+            var lec = lecturesOf(s.id);
+            var lecDone = lec.filter(function (x) { return x; }).length;
+            var lecPct = lec.length ? Math.round((lecDone / lec.length) * 100) : 0;
+            var squares = lec.map(function (on, i) {
+                return '<button type="button" class="ym-lec" data-act="lec" data-c="' + s.id + '" data-i="' + i + '" data-done="' + !!on + '" aria-pressed="' + !!on + '" aria-label="محاضرة ' + (i + 1) + ' ' + (on ? 'خلصت' : 'لسه') + '">' + (i + 1) + '</button>';
+            }).join('');
             html += '<div class="ym-subject" ' + (closest && closest.id === s.id ? 'data-closest="true"' : '') + '>' +
-                '<div class="ym-subject-head"><b>' + s.label + '</b><span><bdi>' + s.done + '/' + s.total + '</bdi> · ' + s.pct + '%</span></div>' +
-                '<div class="ym-bar-track"><span class="ym-bar-fill" style="width:' + s.pct + '%"></span></div>' +
-                '<div class="ym-subject-meta">' + (s.pracTotal > 0 ? '<span>عملي / فيديو: <bdi>' + s.pracDone + '/' + s.pracTotal + '</bdi></span>' : '<span>مفيش مهام عملي</span>') +
-                '<span>' + (s.lastDone ? 'آخر نشاط ' + fmtShort(s.lastDone) : 'مفيش نشاط') + '</span></div></div>';
+                '<div class="ym-subject-head"><div><b>' + s.label + '</b> <span class="ym-lec-count"><bdi>' + lecDone + '/' + lec.length + '</bdi> محاضرة</span></div>' +
+                '<div class="ym-ring" style="--p:' + lecPct + '%" role="img" aria-label="' + lecPct + ' بالمئة من المحاضرات"><span>' + lecPct + '%</span></div></div>' +
+                (lec.length ? '<div class="ym-lec-grid">' + squares + '</div>' : '<p class="ym-note" data-quiet="true">ضيف محاضراتك بالزرار تحت، وبعدها دوس على اللي خلصتها.</p>') +
+                '<div class="ym-subject-meta">' + (s.total > 0 ? '<span>خطة المهام: <bdi>' + s.done + '/' + s.total + '</bdi></span>' : '') +
+                (s.pracTotal > 0 ? '<span>عملي / فيديو: <bdi>' + s.pracDone + '/' + s.pracTotal + '</bdi></span>' : '') +
+                '<span class="ym-lec-actions"><button type="button" class="ym-mini" data-act="lecadd" data-c="' + s.id + '">+ محاضرة</button>' +
+                (lec.length ? '<button type="button" class="ym-mini" data-quiet="true" data-act="lecremove" data-c="' + s.id + '">−</button>' : '') + '</span></div></div>';
         });
         return html + '</div><p class="ym-note" data-quiet="true">تغطية العملي بتتحسب من المهام اللي معلّمة «عملي / فيديو».</p></section>';
     }
@@ -940,6 +972,9 @@ html[data-theme="dark"] .ym-online { color: var(--ym-accent); }
         else if (act === 'reset') { ui.resetting = true; render(); }
         else if (act === 'resetno') { ui.resetting = false; render(); }
         else if (act === 'resetyes') resetAll();
+        else if (act === 'lec') { var c0 = el.getAttribute('data-c'), i0 = parseInt(el.getAttribute('data-i'), 10); setLectures(c0, lecturesOf(c0).map(function (v, k) { return k === i0 ? !v : v; })); }
+        else if (act === 'lecadd') { var c1 = el.getAttribute('data-c'); setLectures(c1, lecturesOf(c1).concat([false])); }
+        else if (act === 'lecremove') { var c2 = el.getAttribute('data-c'); setLectures(c2, lecturesOf(c2).slice(0, -1)); }
         else if (act === 'theme') { state.theme = el.getAttribute('data-v'); save(); applyTheme(); render(); }
         else if (act === 'copy') copyText(el.getAttribute('data-what') === 'json' ? JSON.stringify({ version: 1, year: YEAR, state: state }, null, 1) : summaryText(), el);
     });
