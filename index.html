@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>خريطة سنة 2027 — أجندة وتتبّع</title>
+<meta name="theme-color" content="#FCFBF7">
+<meta name="description" content="أجندة سنة 2027، خطة مراجعة الفاينل، وتتبّع يومي.">
+<style>
+html, body, #root { margin: 0; min-height: 100%; }
+body { background: #F1EFE8; }
+
+/* ---------- palette 10 · ورقي محايد ---------- */
+.ym-root {
+    --ym-bg: #FCFBF7;
+    --ym-surface: #FFFFFF;
+    --ym-ink: #1B1B1B;
+    --ym-ink-2: #5C5A54;
+    --ym-ink-3: #8A877E;
+    --ym-line: #E8E5DC;
+    --ym-accent: #4F7A5A;
+    --ym-stone: #B9B4A8;
+    --ym-wash: #F4F5F0;
+    --ym-pale: #E4E7DF;
+    --ym-cell-0: #EDEBE6;
+    --ym-cell-1: #DDE4DB;
+    --ym-cell-2: #AEC1B0;
+    --ym-cell-3: #4F7A5A;
+
+    background: var(--ym-bg);
+    border-radius: 18px;
+    padding: 12px;
+    margin: 18px auto;
+    max-width: 1040px;
+    color: var(--ym-ink);
+    font-family: "KMR Melange Grotesk", -apple-system, "Segoe UI", Tahoma, "Noto Sans Arabic", Arial, sans-serif;
+}
+.ym-root button, .ym-root input { font: inherit; color: inherit; }
+
+.ym-shell { display: grid; gap: 12px; }
+.ym-side { display: grid; gap: 10px; align-content: start; }
+.ym-brand { display: flex; align-items: center; gap: 10px; }
+.ym-mark {
+    width: 36px; height: 36px; border-radius: 11px; flex: none;
+    background: var(--ym-accent); color: #fff;
+    display: grid; place-items: center; font-size: 14px; font-weight: 600;
+}
+.ym-brand-name { font-size: 14px; font-weight: 600; }
+.ym-brand-sub { font-size: 11px; color: var(--ym-ink-3); }
+
+.ym-nav { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.ym-nav::-webkit-scrollbar { display: none; }
+.ym-nav-item {
+    flex: none; min-height: 36px; padding: 0 12px;
+    border: 1px solid transparent; border-radius: 9px;
+    background: transparent; color: var(--ym-ink-2);
+    font-size: 12px; text-align: start; cursor: pointer; white-space: nowrap;
+}
+.ym-nav-item[data-active="true"] { background: var(--ym-surface); border-color: var(--ym-line); color: var(--ym-ink); font-weight: 600; }
+.ym-side-label { font-size: 10px; color: var(--ym-ink-3); letter-spacing: 0.02em; }
+.ym-side-foot { font-size: 10px; color: var(--ym-ink-3); }
+
+.ym-main { display: grid; gap: 12px; min-width: 0; }
+.ym-row { display: grid; gap: 12px; min-width: 0; }
+
+/* ---------- cards ---------- */
+.ym-card {
+    background: var(--ym-surface);
+    border: 1px solid var(--ym-line);
+    border-radius: 14px;
+    padding: 14px;
+    min-width: 0;
+}
+.ym-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.ym-card-title { font-size: 12px; font-weight: 600; color: var(--ym-ink-2); }
+.ym-card-value { font-size: 11px; color: var(--ym-ink-3); text-align: end; }
+.ym-card-note { font-size: 11px; color: var(--ym-ink-3); margin-top: 10px; }
+.ym-note { font-size: 12px; color: var(--ym-ink-2); margin: 8px 0 0; line-height: 1.6; }
+.ym-note[data-quiet="true"] { color: var(--ym-ink-3); font-size: 11px; }
+
+.ym-banner {
+    display: grid; gap: 4px; padding: 12px 14px;
+    border-radius: 12px; background: var(--ym-wash);
+    border: 1px solid var(--ym-pale);
+    font-size: 12px; color: var(--ym-ink-2); line-height: 1.6;
+}
+.ym-banner b { font-size: 12px; color: var(--ym-ink); }
+.ym-banner[data-tone="accent"] { border-color: var(--ym-accent); }
+
+/* ---------- progress ---------- */
+.ym-progress { display: grid; gap: 10px; }
+.ym-progress-body { display: flex; align-items: center; gap: 14px; }
+.ym-donut {
+    --p: 0%;
+    flex: none; width: 82px; height: 82px; border-radius: 50%;
+    background: conic-gradient(var(--ym-accent) var(--p), var(--ym-pale) 0);
+    position: relative; display: grid; place-items: center;
+}
+.ym-donut::before { content: ""; position: absolute; inset: 10px; border-radius: 50%; background: var(--ym-surface); }
+.ym-donut-pct { position: relative; font-size: 17px; font-weight: 600; }
+.ym-stats { flex: 1; display: flex; gap: 8px; }
+.ym-stat { flex: 1; background: var(--ym-wash); border-radius: 10px; padding: 8px 10px; display: grid; gap: 2px; }
+.ym-stat b { font-size: 16px; font-weight: 600; }
+.ym-stat span { font-size: 11px; color: var(--ym-ink-3); }
+
+/* ---------- month columns ---------- */
+.ym-columns { display: flex; align-items: flex-end; gap: 3px; height: 92px; }
+.ym-col {
+    flex: 1; min-width: 0; height: 100%;
+    display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px;
+    background: none; border: 0; padding: 0; cursor: pointer;
+}
+.ym-col-value { font-size: 9px; color: var(--ym-ink-3); height: 11px; }
+.ym-col-track { flex: 1; width: 100%; max-width: 16px; display: flex; align-items: flex-end; border-radius: 3px; background: var(--ym-pale); overflow: hidden; }
+.ym-col-fill { width: 100%; background: var(--ym-accent); border-radius: 3px; }
+.ym-col[data-active="true"] .ym-col-track { box-shadow: 0 0 0 1.5px var(--ym-ink); }
+.ym-columns-axis { display: flex; justify-content: space-between; margin-top: 6px; font-size: 9px; color: var(--ym-ink-3); }
+
+/* ---------- trend ---------- */
+.ym-chart svg { display: block; overflow: visible; }
+.ym-band { fill: var(--ym-wash); }
+.ym-area { fill: var(--ym-cell-1); }
+.ym-line { fill: none; stroke: var(--ym-accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.ym-axis { stroke: var(--ym-line); stroke-width: 1; }
+.ym-tick { font-size: 9px; fill: var(--ym-ink-3); }
+
+/* ---------- exams ---------- */
+.ym-exams { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ym-exam { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 10px; background: var(--ym-wash); }
+.ym-exam-days { font-size: 18px; font-weight: 600; min-width: 44px; text-align: center; color: var(--ym-accent); }
+.ym-exam-days small { font-size: 9px; font-weight: 400; display: block; color: var(--ym-ink-3); }
+.ym-exam-body { display: grid; gap: 2px; font-size: 12px; }
+.ym-exam-body b { font-weight: 600; }
+.ym-exam-body span { font-size: 10px; color: var(--ym-ink-3); }
+
+.ym-details { margin-top: 10px; border-top: 1px solid var(--ym-line); padding-top: 10px; }
+.ym-details summary { font-size: 12px; color: var(--ym-accent); cursor: pointer; min-height: 32px; display: flex; align-items: center; }
+.ym-exam-form { display: grid; gap: 6px; margin-top: 8px; }
+.ym-exam-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+.ym-date { border: 1px solid var(--ym-line); border-radius: 8px; padding: 6px 8px; font-size: 12px; background: var(--ym-surface); }
+
+/* ---------- weekly goal ---------- */
+.ym-goal-bar { height: 8px; border-radius: 999px; background: var(--ym-pale); overflow: hidden; }
+.ym-goal-bar span { display: block; height: 100%; background: var(--ym-accent); border-radius: 999px; }
+.ym-goal-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 12px; color: var(--ym-ink-2); }
+.ym-goal-controls button {
+    width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--ym-line);
+    background: var(--ym-surface); font-size: 16px; cursor: pointer; line-height: 1;
+}
+
+/* ---------- heatmap ---------- */
+.ym-legend { display: flex; align-items: center; gap: 4px; font-size: 10px; color: var(--ym-ink-3); }
+.ym-legend i { width: 9px; height: 9px; border-radius: 2px; display: block; }
+.ym-legend i[data-l="0"] { background: var(--ym-cell-0); }
+.ym-legend i[data-l="1"] { background: var(--ym-cell-1); }
+.ym-legend i[data-l="2"] { background: var(--ym-cell-2); }
+.ym-legend i[data-l="3"] { background: var(--ym-cell-3); }
+.ym-heat { display: grid; gap: 3px; }
+.ym-heat-row { display: flex; align-items: center; gap: 6px; }
+.ym-heat-month { width: 42px; flex: none; font-size: 10px; color: var(--ym-ink-3); }
+.ym-heat-cells { flex: 1; display: grid; grid-template-columns: repeat(31, minmax(0, 1fr)); gap: 1px; }
+.ym-cell {
+    width: 100%; min-width: 0; aspect-ratio: 1 / 1; align-self: start;
+    padding: 0; border: 0; border-radius: 2px; background: var(--ym-cell-0); cursor: pointer;
+}
+.ym-cell[data-level="1"] { background: var(--ym-cell-1); }
+.ym-cell[data-level="2"] { background: var(--ym-cell-2); }
+.ym-cell[data-level="3"] { background: var(--ym-cell-3); }
+.ym-cell[data-selected="true"] { box-shadow: 0 0 0 1.5px var(--ym-ink); }
+.ym-cell[data-today="true"] { outline: 1px dashed var(--ym-accent); outline-offset: 1px; }
+
+/* ---------- day list ---------- */
+.ym-day-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.ym-day-date { font-size: 14px; font-weight: 600; margin-top: 3px; }
+.ym-day-nav { display: flex; gap: 4px; }
+.ym-day-nav button { min-height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--ym-line); background: var(--ym-surface); color: var(--ym-ink-2); font-size: 11px; cursor: pointer; }
+.ym-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
+.ym-item { display: flex; align-items: flex-start; gap: 8px; padding: 9px; border: 1px solid var(--ym-line); border-radius: 10px; }
+.ym-item[data-done="true"] { background: var(--ym-wash); }
+.ym-check {
+    flex: none; width: 24px; height: 24px; margin-top: 1px;
+    border-radius: 7px; border: 1px solid var(--ym-stone); background: var(--ym-surface);
+    color: transparent; font-size: 13px; line-height: 1; cursor: pointer; display: grid; place-items: center;
+}
+.ym-item[data-done="true"] .ym-check { background: var(--ym-accent); border-color: var(--ym-accent); color: #fff; }
+.ym-item-main { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.ym-item-title { font-size: 13px; line-height: 1.5; }
+.ym-item[data-done="true"] .ym-item-title { color: var(--ym-ink-3); text-decoration: line-through; }
+.ym-item-meta { display: flex; gap: 4px; flex-wrap: wrap; }
+.ym-tag { font-size: 10px; color: var(--ym-accent); background: var(--ym-wash); border: 1px solid var(--ym-pale); border-radius: 999px; padding: 2px 7px; }
+.ym-tag[data-kind="practical"] { color: var(--ym-ink-2); border-color: var(--ym-stone); background: transparent; }
+.ym-item-actions { display: flex; gap: 2px; flex: none; }
+.ym-mini { min-height: 28px; padding: 0 6px; border: 0; border-radius: 6px; background: none; color: var(--ym-accent); font-size: 11px; cursor: pointer; }
+.ym-mini[data-quiet="true"] { color: var(--ym-ink-3); }
+.ym-mini[data-danger="true"] { color: #A2402F; }
+.ym-edit { display: grid; gap: 6px; }
+.ym-edit-actions { display: flex; gap: 4px; }
+.ym-confirm { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11px; color: var(--ym-ink-2); margin-top: 4px; }
+.ym-empty { font-size: 12px; color: var(--ym-ink-3); margin: 0 0 10px; }
+.ym-add { display: grid; gap: 8px; border-top: 1px solid var(--ym-line); padding-top: 12px; }
+.ym-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+.ym-tagbtn { min-height: 28px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--ym-line); background: var(--ym-surface); color: var(--ym-ink-2); font-size: 11px; cursor: pointer; }
+.ym-tagbtn[data-active="true"] { background: var(--ym-accent); border-color: var(--ym-accent); color: #fff; }
+.ym-add-btn { min-height: 40px; border: 0; border-radius: 10px; background: var(--ym-accent); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+.ym-add-btn:disabled { opacity: 0.45; cursor: default; }
+
+/* ---------- timetable ---------- */
+.ym-week { display: grid; gap: 4px; }
+.ym-week-row { display: flex; align-items: center; gap: 8px; min-height: 32px; border-bottom: 1px solid var(--ym-line); padding-bottom: 4px; }
+.ym-week-row:last-child { border-bottom: 0; }
+.ym-week-day { width: 52px; flex: none; font-size: 11px; color: var(--ym-ink-3); }
+.ym-week-body { flex: 1; display: flex; gap: 4px; flex-wrap: wrap; min-width: 0; }
+.ym-week-free { font-size: 11px; color: var(--ym-ink-3); }
+.ym-chip-small { font-size: 10px; color: var(--ym-ink-2); background: var(--ym-wash); border: 1px solid var(--ym-line); border-radius: 999px; padding: 2px 7px; white-space: nowrap; }
+.ym-week-gap { font-size: 10px; color: var(--ym-accent); white-space: nowrap; }
+
+/* ---------- left / subjects ---------- */
+.ym-group { margin-bottom: 14px; }
+.ym-group:last-child { margin-bottom: 0; }
+.ym-group-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 6px; font-size: 12px; }
+.ym-group-head span { font-size: 11px; color: var(--ym-ink-3); }
+.ym-subjects { display: grid; gap: 12px; }
+.ym-subject { display: grid; gap: 6px; padding: 10px; border: 1px solid var(--ym-line); border-radius: 10px; }
+.ym-subject[data-closest="true"] { border-color: var(--ym-accent); }
+.ym-subject-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 12px; }
+.ym-subject-head span { font-size: 11px; color: var(--ym-ink-3); }
+.ym-bar-track { height: 7px; border-radius: 999px; background: var(--ym-pale); overflow: hidden; }
+.ym-bar-fill { display: block; height: 100%; border-radius: 999px; background: var(--ym-accent); }
+.ym-subject-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 10px; color: var(--ym-ink-3); flex-wrap: wrap; }
+
+/* ---------- export ---------- */
+.ym-pre {
+    margin: 10px 0; padding: 10px; border-radius: 10px; background: var(--ym-wash);
+    border: 1px solid var(--ym-line); font-size: 11px; line-height: 1.7;
+    white-space: pre-wrap; word-break: break-word; max-height: 220px; overflow: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.ym-export-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+@media (min-width: 900px) {
+    .ym-root { padding: 18px; }
+    .ym-shell { grid-template-columns: 190px minmax(0, 1fr); gap: 18px; }
+    .ym-side { position: sticky; top: 8px; }
+    .ym-nav { flex-direction: column; overflow: visible; }
+    .ym-nav-item { width: 100%; }
+    .ym-row-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ym-row-2 { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+    .ym-heat-month { width: 56px; }
+    .ym-donut { width: 96px; height: 96px; }
+    .ym-donut-pct { font-size: 19px; }
+    .ym-columns { height: 108px; }
+}
+
+/* ---------- static page extras ---------- */
+.ym-page { padding: 0 12px 40px; }
+.ym-head { max-width: 1040px; margin: 0 auto; padding: 28px 4px 0; }
+.ym-title { font-size: 28px; font-weight: 700; margin: 0 0 6px; letter-spacing: -0.02em; }
+.ym-fact { font-size: 13px; color: #6C6A62; margin: 0 0 8px; }
+.ym-intro { font-size: 14px; line-height: 1.7; color: #4A4842; margin: 0; max-width: 46em; }
+.ym-foot { max-width: 1040px; margin: 18px auto 0; padding: 0 4px; font-size: 12px; line-height: 1.8; color: #7A776E; }
+.ym-reset { border: 1px solid #D9C9C4; background: #FBF4F2; color: #8A3B2B; border-radius: 10px; min-height: 40px; padding: 0 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.ym-reset-confirm { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 12px; color: #8A3B2B; }
+.ym-input {
+    width: 100%; box-sizing: border-box; min-height: 42px; padding: 8px 10px;
+    border: 1px solid var(--ym-line); border-radius: 10px; background: var(--ym-surface);
+    font-size: 14px; color: var(--ym-ink);
+}
+.ym-label { display: block; font-size: 11px; color: var(--ym-ink-3); margin-bottom: 4px; }
+.ym-copy { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--ym-line); background: var(--ym-surface); font-size: 12px; font-weight: 600; cursor: pointer; }
+.ym-online { color: var(--ym-accent); font-size: 10px; }
+
+/* ---------- night theme ---------- */
+html[data-theme="dark"] body { background: #0E0D0B; }
+html[data-theme="dark"] .ym-root {
+    --ym-bg: #171614;
+    --ym-surface: #1F1E1B;
+    --ym-ink: #F3F0E8;
+    --ym-ink-2: #C9C4B8;
+    --ym-ink-3: #938E83;
+    --ym-line: #332F29;
+    --ym-accent: #8FAE7B;
+    --ym-stone: #4A463E;
+    --ym-wash: #24231F;
+    --ym-pale: #2E2C26;
+    --ym-cell-0: #26241F;
+    --ym-cell-1: #3A4231;
+    --ym-cell-2: #5D7049;
+    --ym-cell-3: #8FAE7B;
+}
+html[data-theme="dark"] .ym-title { color: #F3F0E8; }
+html[data-theme="dark"] .ym-fact { color: #A9A499; }
+html[data-theme="dark"] .ym-intro { color: #C9C4B8; }
+html[data-theme="dark"] .ym-foot { color: #8A857A; }
+html[data-theme="dark"] .ym-donut::before { background: var(--ym-surface); }
+html[data-theme="dark"] .ym-mark { color: #171614; }
+html[data-theme="dark"] .ym-add-btn,
+html[data-theme="dark"] .ym-tagbtn[data-active="true"],
+html[data-theme="dark"] .ym-nav-item[data-active="true"] { color: #171614; }
+html[data-theme="dark"] .ym-add-btn,
+html[data-theme="dark"] .ym-tagbtn[data-active="true"] { color: #171614; }
+html[data-theme="dark"] .ym-nav-item[data-active="true"] { color: var(--ym-ink); }
+html[data-theme="dark"] .ym-reset { background: #2A1F1C; border-color: #4A322C; color: #E4A392; }
+html[data-theme="dark"] .ym-pre { background: #24231F; }
+html[data-theme="dark"] .ym-cell[data-selected="true"] { box-shadow: 0 0 0 1.5px #F3F0E8; }
+html[data-theme="dark"] .ym-online { color: var(--ym-accent); }
+.ym-theme { display: flex; gap: 4px; margin-top: 6px; }
+.ym-theme button {
+    flex: 1; min-height: 30px; border-radius: 8px; border: 1px solid var(--ym-line);
+    background: transparent; color: var(--ym-ink-3); font-size: 10px; cursor: pointer;
+}
+.ym-theme button[data-active="true"] { background: var(--ym-surface); color: var(--ym-ink); font-weight: 600; }
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* خريطة سنة 2027 — static planner. State lives in this browser only. */
+(function () {
+    'use strict';
+
+    var YEAR = 2027;
+    var KEY = 'khareta2027.v1';
+    var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    var WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
+    var COURSES = [
+        { id: 'ct', label: 'CT' },
+        { id: 'maintenance', label: 'Maintenance' },
+        { id: 'ris', label: 'RIS' },
+        { id: 'contrast', label: 'Contrast' },
+        { id: 'safety', label: 'Patient Safety' },
+        { id: 'quality', label: 'Quality' },
+        { id: 'biostat', label: 'Biostatistics' },
+        { id: 'marketing', label: 'Marketing' }
+    ];
+
+    var TIMETABLE = [
+        { day: 6, start: 9, end: 10, label: 'RIS' },
+        { day: 6, start: 11, end: 12, label: 'CT عملي' },
+        { day: 0, start: 9, end: 10, label: 'Patient Safety عملي' },
+        { day: 0, start: 10, end: 11, label: 'Contrast عملي' },
+        { day: 0, start: 14, end: 15, label: 'RIS عملي' },
+        { day: 0, start: 15, end: 16, label: 'Quality عملي' },
+        { day: 1, start: 9, end: 11, label: 'Maintenance' },
+        { day: 1, start: 11, end: 12, label: 'Contrast' },
+        { day: 1, start: 13, end: 14, label: 'Patient Safety' },
+        { day: 1, start: 14, end: 15, label: 'Quality' },
+        { day: 2, start: 9, end: 10, label: 'Biostatistics' },
+        { day: 2, start: 10, end: 11, label: 'Marketing' },
+        { day: 2, start: 11, end: 12, label: 'CT' }
+    ];
+
+    // امتحانات العملي من جدول المعهد الرسمي (الترم الأول 2026/2027)
+    var EXAMS = [
+        { id: 'ct', label: 'CT Technology 1', date: '2026-12-19', time: '9:00 ص', place: 'قاعات المعهد' },
+        { id: 'safety', label: 'Patient Safety & Management', date: '2026-12-20', time: '9:00 ص', place: 'قاعات المعهد' },
+        { id: 'ris', label: 'Radiology Information System', date: '2026-12-21', time: '9:00 ص', place: 'قاعات المعهد' },
+        { id: 'contrast', label: 'Contrast Media', date: '2026-12-22', time: '9:00 ص', place: 'قاعات المعهد' },
+        { id: 'maintenance', label: 'Maintenance of Medical Equipment', date: '2026-12-23', time: '9:00 ص', place: 'قاعات المعهد' },
+        { id: 'quality', label: 'Total Quality Management', date: '2026-12-24', time: '6:00 م', place: 'أونلاين · 6:00–6:30 م', online: true }
+    ];
+    var FINALS = { date: '2027-01-02', label: 'الفاينل' };
+
+    var SEED = [
+        [2, 'ct', 'مراجعة CT — المحاضرات', 'theory'],
+        [3, 'maintenance', 'مراجعة Maintenance — المحاضرات', 'theory'],
+        [4, 'ris', 'مراجعة RIS — المحاضرات', 'theory'],
+        [5, 'contrast', 'مراجعة Contrast — المحاضرات', 'theory'],
+        [6, 'safety', 'Patient Safety — بنك أسئلة', 'theory'],
+        [7, 'quality', 'Quality — بنك أسئلة', 'theory'],
+        [8, 'biostat', 'Biostatistics — مراجعة', 'theory'],
+        [9, 'marketing', 'Marketing — مراجعة', 'theory'],
+        [10, 'ct', 'CT — العملي: Brain و PNS و Sella', 'practical'],
+        [11, 'maintenance', 'Maintenance — العملي', 'practical'],
+        [12, 'ris', 'RIS — مراجعة تانية', 'theory'],
+        [13, 'contrast', 'Contrast — العملي', 'practical'],
+        [14, 'safety', 'Patient Safety — أسئلة', 'theory'],
+        [15, 'quality', 'Quality — أسئلة', 'theory'],
+        [16, 'biostat', 'Biostatistics — أسئلة', 'theory'],
+        [17, 'marketing', 'Marketing — أسئلة', 'theory'],
+        [18, 'ct', 'CT — مراجعة سريعة', 'theory'],
+        [19, 'maintenance', 'Maintenance — مراجعة سريعة', 'theory'],
+        [20, 'ris', 'RIS — مراجعة سريعة', 'theory'],
+        [21, 'contrast', 'Contrast — مراجعة سريعة', 'theory']
+    ];
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+    function h(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+    function parse(s) { return new Date(s + 'T00:00:00'); }
+    function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+    function diffDays(a, b) { return Math.round((parse(b) - parse(a)) / 86400000); }
+    function daysInMonth(m) { return new Date(YEAR, m, 0).getDate(); }
+    function dateStr(m, d) { return YEAR + '-' + pad(m) + '-' + pad(d); }
+    function dayOfYear(m, d) { return Math.round((Date.UTC(YEAR, m - 1, d) - Date.UTC(YEAR, 0, 1)) / 86400000) + 1; }
+    function fmtShort(s) { var d = parse(s); return d.getDate() + ' ' + MONTHS[d.getMonth()]; }
+    function courseLabel(id) { var c = COURSES.filter(function (x) { return x.id === id; })[0]; return c ? c.label : id; }
+    function weekStart(d) { var back = (d.getDay() + 1) % 7; return addDays(d, -back); }
+    function uid() { return 'u' + Date.now() + Math.floor(Math.random() * 1000); }
+
+    var today = new Date();
+    var todayISO = iso(today);
+
+    function seedItems() {
+        var out = {};
+        for (var m = 1; m <= 12; m++) out[m] = [];
+        SEED.forEach(function (row, i) {
+            out[1].push({ id: 'seed-' + (i + 1), day: row[0], title: row[2], course: row[1], kind: row[3], done: false });
+        });
+        return out;
+    }
+
+    function blankState() {
+        var items = {};
+        for (var m = 1; m <= 12; m++) items[m] = [];
+        return {
+            date: today.getFullYear() === YEAR ? todayISO : dateStr(1, 2),
+            scope: 0,
+            section: 'dash',
+            goal: 5,
+            theme: 'auto',
+            exams: {},
+            items: items
+        };
+    }
+
+    function firstState() {
+        var s = blankState();
+        s.items = seedItems();
+        return s;
+    }
+
+    function load() {
+        try {
+            var raw = localStorage.getItem(KEY);
+            if (!raw) return firstState();
+            var parsed = JSON.parse(raw);
+            var base = blankState();
+            base.date = parsed.date || base.date;
+            base.scope = typeof parsed.scope === 'number' ? parsed.scope : 0;
+            base.section = parsed.section || 'dash';
+            base.theme = parsed.theme || 'auto';
+            base.goal = typeof parsed.goal === 'number' ? parsed.goal : 0;
+            base.exams = parsed.exams || {};
+            base.items = parsed.items || base.items;
+            for (var m = 1; m <= 12; m++) if (!Array.isArray(base.items[m])) base.items[m] = [];
+            return base;
+        } catch (e) {
+            return firstState();
+        }
+    }
+
+    var state = load();
+    var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+    function applyTheme() {
+        var mode = state.theme || 'auto';
+        var dark = mode === 'dark' || (mode === 'auto' && mq && mq.matches);
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', dark ? '#171614' : '#FCFBF7');
+    }
+    if (mq && mq.addEventListener) mq.addEventListener('change', function () { applyTheme(); });
+    var ui = { newTitle: '', newCourse: 'ct', newKind: 'theory', editing: null, editText: '', deleting: null, resetting: false, note: '' };
+
+    function save() {
+        try { localStorage.setItem(KEY, JSON.stringify(state)); }
+        catch (e) { ui.note = 'المتصفح رافض يحفظ. افتح الصفحة في نافذة عادية مش خاصة.'; }
+    }
+
+    function itemsOf(m) { return state.items[m] || []; }
+    function setItems(m, list) { state.items[m] = list; save(); render(); }
+
+    function allItems() {
+        var out = [];
+        for (var m = 1; m <= 12; m++) {
+            itemsOf(m).forEach(function (it) { out.push({ item: it, m: m, date: dateStr(m, it.day) }); });
+        }
+        out.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+        return out;
+    }
+
+    function examList() {
+        return EXAMS.map(function (e) {
+            return {
+                id: e.id, label: e.label, time: e.time, place: e.place, online: !!e.online,
+                date: state.exams[e.id] || e.date,
+                days: diffDays(todayISO, state.exams[e.id] || e.date)
+            };
+        }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+    }
+
+    function stats() {
+        var all = allItems();
+        return COURSES.map(function (c) {
+            var mine = all.filter(function (x) { return x.item.course === c.id; });
+            var done = mine.filter(function (x) { return x.item.done; });
+            var prac = mine.filter(function (x) { return x.item.kind === 'practical'; });
+            var lastDone = done.map(function (x) { return x.date; }).sort().pop() || null;
+            return {
+                id: c.id, label: c.label, total: mine.length, done: done.length,
+                pracTotal: prac.length, pracDone: prac.filter(function (x) { return x.item.done; }).length,
+                lastDone: lastDone, pct: mine.length ? Math.round((done.length / mine.length) * 100) : 0
+            };
+        });
+    }
+
+    function weekInfo() {
+        var start = weekStart(today);
+        var days = [];
+        for (var i = 0; i < 7; i++) days.push(iso(addDays(start, i)));
+        var inWeek = allItems().filter(function (x) { return days.indexOf(x.date) !== -1; });
+        var done = inWeek.filter(function (x) { return x.item.done; }).length;
+        return { start: iso(start), end: days[6], done: done, total: inWeek.length, left: Math.max(state.goal - done, 0), daysLeft: Math.max(diffDays(todayISO, days[6]) + 1, 1) };
+    }
+
+    function streak() {
+        var doneDates = {};
+        allItems().forEach(function (x) { if (x.item.done) doneDates[x.date] = true; });
+        var cur = todayISO;
+        if (!doneDates[cur]) cur = iso(addDays(today, -1));
+        var n = 0;
+        while (doneDates[cur]) { n++; cur = iso(addDays(parse(cur), -1)); }
+        return n;
+    }
+
+    function queue() {
+        return allItems().filter(function (x) { return !x.item.done && x.date < todayISO; });
+    }
+
+    function revision() {
+        var near = examList().filter(function (e) { return e.days >= 0 && e.days <= 10; });
+        if (!near.length) return null;
+        var ids = near.map(function (e) { return e.id; });
+        var left = allItems().filter(function (x) { return ids.indexOf(x.item.course) !== -1 && !x.item.done; });
+        return { near: near, left: left };
+    }
+
+    function freeBlocks() {
+        var out = [];
+        [6, 0, 1, 2, 3, 4, 5].forEach(function (dow) {
+            var classes = TIMETABLE.filter(function (t) { return t.day === dow; }).sort(function (a, b) { return a.start - b.start; });
+            var gaps = [];
+            var at = 9;
+            classes.forEach(function (c) {
+                if (c.start - at >= 2) gaps.push({ start: at, end: c.start });
+                at = Math.max(at, c.end);
+            });
+            if (18 - at >= 2) gaps.push({ start: at, end: 18 });
+            gaps.sort(function (a, b) { return (b.end - b.start) - (a.end - a.start); });
+            out.push({ dow: dow, classes: classes, gap: gaps[0] || null });
+        });
+        return out;
+    }
+
+    /* ---------- actions ---------- */
+    function setState(patch) {
+        Object.keys(patch).forEach(function (k) { state[k] = patch[k]; });
+        save();
+        render();
+    }
+
+    function pickMonth(m) {
+        if (m === 0) { setState({ scope: 0 }); return; }
+        var list = itemsOf(m);
+        var day = list.length ? list[0].day : 1;
+        setState({ date: dateStr(m, day), scope: m });
+    }
+
+    function shiftDay(delta) {
+        var next = addDays(parse(state.date), delta);
+        if (next.getFullYear() !== YEAR) return;
+        setState({ date: iso(next), scope: next.getMonth() + 1 });
+    }
+
+    function pickDay(m, d) { setState({ date: dateStr(m, d), scope: m }); }
+
+    function toggle(m, id) {
+        setItems(m, itemsOf(m).map(function (i) { return i.id === id ? Object.assign({}, i, { done: !i.done }) : i; }));
+    }
+
+    function addItem() {
+        var title = ui.newTitle.trim();
+        if (!title) return;
+        var m = parseInt(state.date.slice(5, 7), 10);
+        var d = parseInt(state.date.slice(8, 10), 10);
+        var list = itemsOf(m).concat([{ id: uid(), day: d, title: title, course: ui.newCourse, kind: ui.newKind, done: false }]);
+        ui.newTitle = '';
+        setItems(m, list);
+    }
+
+    function saveEdit(m, id) {
+        var title = ui.editText.trim();
+        if (!title) return;
+        ui.editing = null;
+        setItems(m, itemsOf(m).map(function (i) { return i.id === id ? Object.assign({}, i, { title: title }) : i; }));
+    }
+
+    function removeItem(m, id) {
+        ui.deleting = null;
+        setItems(m, itemsOf(m).filter(function (i) { return i.id !== id; }));
+    }
+
+    function distribute() {
+        var q = queue();
+        if (!q.length) return;
+        var moved = {};
+        q.forEach(function (x) { moved[x.item.id] = true; });
+        for (var m = 1; m <= 12; m++) state.items[m] = itemsOf(m).filter(function (i) { return !moved[i.id]; });
+        q.forEach(function (x, i) {
+            var target = addDays(today, 1 + (i % 7));
+            var tm = target.getMonth() + 1;
+            state.items[tm].push(Object.assign({}, x.item, { day: target.getDate() }));
+        });
+        save();
+        render();
+    }
+
+    function resetAll() {
+        state = blankState();
+        try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
+        save();
+        ui.resetting = false;
+        ui.editing = null;
+        ui.deleting = null;
+        ui.newTitle = '';
+        render();
+    }
+
+    function copyText(text, btn) {
+        var done = function () { btn.textContent = 'اتنسخ'; setTimeout(function () { btn.textContent = btn.getAttribute('data-label'); }, 1600); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+        } else { fallback(); }
+        function fallback() {
+            var ta = document.createElement('textarea');
+            ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); done(); } catch (e) { btn.textContent = 'مش قادر ينسخ'; }
+            document.body.removeChild(ta);
+        }
+    }
+
+    /* ---------- view ---------- */
+    function summaryText() {
+        var w = weekInfo();
+        var st = stats().filter(function (s) { return s.total > 0; });
+        return ['ملخص الأسبوع ' + fmtShort(w.start) + ' إلى ' + fmtShort(w.end) + ' ' + YEAR,
+            'منجز: ' + w.done + ' من هدف ' + state.goal,
+            'الستريك: ' + streak() + ' يوم',
+            'متأخرات: ' + queue().length
+        ].concat(st.map(function (s) { return s.label + ': ' + s.done + '/' + s.total; })).join('\n');
+    }
+
+    function donutHtml(pct) {
+        return '<div class="ym-donut" role="img" aria-label="' + pct + ' بالمئة منجز" style="--p:' + pct + '%"><span class="ym-donut-pct">' + pct + '%</span></div>';
+    }
+
+    function dashHtml() {
+        var all = allItems();
+        var doneAll = all.filter(function (x) { return x.item.done; }).length;
+        var totalAll = all.length;
+        var scope = state.scope;
+        var scopeItems = scope ? all.filter(function (x) { return x.m === scope; }) : all;
+        var scopeDone = scopeItems.filter(function (x) { return x.item.done; }).length;
+        var pct = scopeItems.length ? Math.round((scopeDone / scopeItems.length) * 100) : 0;
+        var exams = examList();
+        var rev = revision();
+        var stalled = stats().filter(function (s) { return s.total > 0 && s.lastDone && diffDays(s.lastDone, todayISO) >= 5; });
+        var w = weekInfo();
+        var q = queue();
+
+        var html = '';
+
+        if (stalled.length) {
+            html += '<div class="ym-banner"><b>مواد واقفة</b><span>' + stalled.map(function (s) { return s.label; }).join(' · ') + ' — من غير نشاط من 5 أيام أو أكتر.</span></div>';
+        }
+        if (rev) {
+            var first = rev.near[0];
+            var when = first.days === 0 ? 'امتحان ' + first.label + ' النهاردة.' : 'امتحان ' + first.label + ' بعد ' + first.days + (first.days > 2 ? ' أيام.' : ' يوم.');
+            html += '<div class="ym-banner" data-tone="accent"><b>وضع المراجعة</b><span>' + when + ' اللي ناقص في المواد اللي عليها امتحان قريب: ' + rev.left.length + ' مهمة.</span></div>';
+        }
+
+        html += '<div class="ym-row ym-row-3">';
+        html += '<section class="ym-card ym-progress"><div class="ym-card-title">' + (scope ? 'التقدم في ' + MONTHS[scope - 1] : 'تقدم السنة') + '</div>' +
+            '<div class="ym-progress-body">' + donutHtml(pct) +
+            '<div class="ym-stats"><div class="ym-stat"><b>' + scopeDone + '</b><span>منجز</span></div><div class="ym-stat"><b>' + Math.max(scopeItems.length - scopeDone, 0) + '</b><span>متبقي</span></div></div></div>' +
+            '<div class="ym-card-note"><bdi>من إجمالي ' + scopeItems.length + ' مهمة · ستريك ' + streak() + ' يوم</bdi></div></section>';
+
+        var maxMonth = Math.max.apply(null, MONTHS.map(function (_, i) { return itemsOf(i + 1).length; }).concat([1]));
+        var cols = MONTHS.map(function (name, i) {
+            var m = i + 1;
+            var done = all.filter(function (x) { return x.m === m && x.item.done; }).length;
+            var total = itemsOf(m).length;
+            var hh = total ? Math.max((done / maxMonth) * 100, done > 0 ? 6 : 0) : 0;
+            return '<button type="button" class="ym-col" data-act="month" data-v="' + m + '" aria-pressed="' + (scope === m) + '" data-active="' + (scope === m) + '" aria-label="' + name + ': ' + done + ' من ' + total + '">' +
+                '<span class="ym-col-value">' + (done > 0 ? done : '') + '</span><span class="ym-col-track"><span class="ym-col-fill" style="height:' + hh + '%"></span></span></button>';
+        }).join('');
+        html += '<section class="ym-card"><div class="ym-card-head"><div class="ym-card-title">الشهور</div><div class="ym-card-value">منجز / الكل</div></div>' +
+            '<div class="ym-columns">' + cols + '</div><div class="ym-columns-axis">' + [0, 3, 6, 9].map(function (q2) { return '<span>' + MONTHS[q2] + '</span>'; }).join('') + '</div></section>';
+
+        html += '<section class="ym-card"><div class="ym-card-head"><div class="ym-card-title">التطور</div><div class="ym-card-value"><bdi>' + doneAll + ' من ' + totalAll + '</bdi></div></div>' +
+            '<div class="ym-chart" dir="ltr">' + chartSvg(all, doneAll) + '</div>' +
+            '<div class="ym-card-note">' + (doneAll === 0 ? 'لسه مفيش تقدم مسجّل.' : 'الشريط الفاتح = فترة الفاينل.') + '</div></section>';
+        html += '</div>';
+
+        // exams + weekly goal
+        html += '<div class="ym-row ym-row-2">';
+        var examRows = exams.map(function (e) {
+            var past = e.days < 0;
+            return '<li class="ym-exam" ' + (past ? 'data-past="true"' : '') + '>' +
+                '<span class="ym-exam-days">' + (past ? '✓' : e.days) + '<small>' + (past ? 'خلص' : 'يوم') + '</small></span>' +
+                '<span class="ym-exam-body"><b>' + h(e.label) + '</b><span>' + fmtShort(e.date) + ' · ' + e.time + ' · ' + (e.online ? '<span class="ym-online">أونلاين</span>' : h(e.place)) + '</span></span></li>';
+        }).join('');
+        var finalsDays = diffDays(todayISO, FINALS.date);
+        html += '<section class="ym-card"><div class="ym-card-head"><div class="ym-card-title">امتحانات وعدّ تنازلي</div><div class="ym-card-value">العملي من جدول المعهد</div></div>' +
+            '<ul class="ym-exams">' + examRows + '</ul>' +
+            '<div class="ym-exam" data-pending="true"><span class="ym-exam-days">' + (finalsDays >= 0 ? finalsDays : '✓') + '<small>' + (finalsDays >= 0 ? 'يوم' : 'خلص') + '</small></span>' +
+            '<span class="ym-exam-body"><b>' + FINALS.label + ' — 2 يناير</b><span>التاريخ مش مؤكد · المعهد لسه مبلّغش بجدول الفاينل</span></span></div>' +
+            '<details class="ym-details"><summary>عدّل تواريخ الامتحانات</summary><div class="ym-exam-form">' +
+            EXAMS.map(function (e) {
+                return '<label class="ym-exam-row"><span>' + h(e.label) + '</span><input type="date" dir="ltr" class="ym-date" data-course="' + e.id + '" value="' + (state.exams[e.id] || e.date) + '"></label>';
+            }).join('') +
+            '</div></details></section>';
+
+        html += '<section class="ym-card"><div class="ym-card-head"><div class="ym-card-title">هدف الأسبوع</div><div class="ym-card-value"><bdi>' + w.done + ' من ' + state.goal + '</bdi></div></div>' +
+            '<div class="ym-goal-bar"><span style="width:' + (state.goal ? Math.min((w.done / state.goal) * 100, 100) : 0) + '%"></span></div>' +
+            '<div class="ym-goal-controls"><button type="button" data-act="goal" data-d="-1" aria-label="قلل الهدف">−</button><span>هدفك: <b>' + state.goal + '</b> في الأسبوع</span><button type="button" data-act="goal" data-d="1" aria-label="زود الهدف">+</button></div>' +
+            '<p class="ym-note">' + (w.left === 0 ? 'خلصت هدف الأسبوع.' : 'فاضل ' + w.left + ' على مدى ' + w.daysLeft + (w.daysLeft > 2 ? ' أيام' : ' يوم') + ' — يعني ' + Math.ceil(w.left / w.daysLeft) + ' في اليوم.') + '</p>' +
+            '<p class="ym-note" data-quiet="true">الأسبوع من السبت ' + fmtShort(w.start) + ' لـ الجمعة ' + fmtShort(w.end) + '.</p></section>';
+        html += '</div>';
+
+        if (q.length) {
+            html += '<section class="ym-card"><div class="ym-card-head"><div class="ym-card-title">متأخرات</div><div class="ym-card-value">' + q.length + ' مهمة</div></div>' +
+                '<p class="ym-note">أيام فاتت وفيها مهام لسه معملهاش. لو وزّعتها هتتقسم على الأيام السبعة الجاية.</p>' +
+                '<button type="button" class="ym-add-btn" data-act="distribute">وزّعها على الأسبوع الجاي</button></section>';
+        }
+
+        // heatmap + day
+        html += '<div class="ym-row ym-row-2">';
+        html += '<section class="ym-card"><div class="ym-card-head"><div class="ym-card-title">خريطة السنة</div>' +
+            '<div class="ym-legend"><span>أقل</span><i data-l="0"></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><span>أكثر</span></div></div><div class="ym-heat">';
+        for (var m = 1; m <= 12; m++) {
+            html += '<div class="ym-heat-row"><span class="ym-heat-month">' + MONTHS[m - 1] + '</span><span class="ym-heat-cells">';
+            for (var d = 1; d <= daysInMonth(m); d++) {
+                var count = itemsOf(m).filter(function (i2) { return i2.day === d && i2.done; }).length;
+                var level = count === 0 ? 0 : count === 1 ? 1 : count === 2 ? 2 : 3;
+                var selected = state.scope === m && parseInt(state.date.slice(8, 10), 10) === d;
+                var isToday = today.getFullYear() === YEAR && today.getMonth() + 1 === m && today.getDate() === d;
+                html += '<button type="button" class="ym-cell" data-act="pickday" data-m="' + m + '" data-d="' + d + '" data-level="' + level + '" data-selected="' + selected + '" data-today="' + isToday + '" aria-label="' + d + ' ' + MONTHS[m - 1] + ': ' + count + ' منجز"></button>';
+            }
+            html += '</span></div>';
+        }
+        html += '</div></section>';
+
+        html += dayCardHtml();
+        html += '</div>';
+
+        html += '<section class="ym-card"><div class="ym-card-head"><div class="ym-card-title">جدول الأسبوع والأوقات الفاضية</div><div class="ym-card-value">من 9 لـ 6</div></div><div class="ym-week">';
+        freeBlocks().forEach(function (b) {
+            html += '<div class="ym-week-row"><span class="ym-week-day">' + WEEKDAYS[b.dow] + '</span><span class="ym-week-body">' +
+                (b.classes.length === 0 ? '<span class="ym-week-free">يوم فاضي</span>' : b.classes.map(function (c) { return '<span class="ym-chip-small">' + h(c.label) + ' من ' + c.start + ' لـ ' + c.end + '</span>'; }).join('')) +
+                '</span><span class="ym-week-gap">' + (b.gap ? 'فاضي من ' + b.gap.start + ' لـ ' + b.gap.end : 'مفيش فاضي') + '</span></div>';
+        });
+        html += '</div><p class="ym-note" data-quiet="true">الجدول هو جدول الترم الحالي. بلوكات المذاكرة بتتحط في الأوقات الفاضية بس.</p></section>';
+
+        return html;
+    }
+
+    function chartSvg(all, doneAll) {
+        var W = 320, H = 104, base = H - 20;
+        var perDay = new Array(365).fill(0);
+        all.forEach(function (x) { if (x.item.done) perDay[dayOfYear(x.m, x.item.day) - 1] += 1; });
+        var cum = [], run = 0;
+        perDay.forEach(function (v) { run += v; cum.push(run); });
+        var maxY = Math.max(doneAll, 1);
+        var px = function (i) { return W - 8 - (i / 364) * (W - 16); };
+        var py = function (v) { return base - (v / maxY) * (H - 34); };
+        var line = cum.map(function (v, i) { return (i === 0 ? 'M' : 'L') + px(i).toFixed(1) + ',' + py(v).toFixed(1); }).join(' ');
+        var area = line + ' L' + px(364).toFixed(1) + ',' + base + ' L' + px(0).toFixed(1) + ',' + base + ' Z';
+        var bandL = px(dayOfYear(1, 21) - 1), bandR = px(dayOfYear(1, 2) - 1);
+        var ticks = [0, 3, 6, 9].map(function (q) {
+            return '<text x="' + px(dayOfYear(q + 1, 1) - 1).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle" class="ym-tick">' + MONTHS[q] + '</text>';
+        }).join('');
+        return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="auto" role="img" aria-label="المجموع التراكمي للمهام المنجزة خلال السنة">' +
+            '<rect x="' + bandL.toFixed(1) + '" y="8" width="' + Math.max(bandR - bandL, 1).toFixed(1) + '" height="' + (base - 8) + '" class="ym-band"></rect>' +
+            '<path d="' + area + '" class="ym-area"></path><path d="' + line + '" class="ym-line"></path>' +
+            '<line x1="8" y1="' + base + '" x2="' + (W - 8) + '" y2="' + base + '" class="ym-axis"></line>' + ticks + '</svg>';
+    }
+
+    function dayCardHtml() {
+        var m = parseInt(state.date.slice(5, 7), 10);
+        var d = parseInt(state.date.slice(8, 10), 10);
+        var dayItems = itemsOf(m).filter(function (i) { return i.day === d; });
+        var wd = WEEKDAYS[parse(state.date).getDay()];
+        var list = dayItems.length === 0
+            ? '<p class="ym-empty">مفيش مهام في اليوم ده.</p>'
+            : '<ul class="ym-list">' + dayItems.map(function (item) {
+                var editing = ui.editing === item.id;
+                return '<li class="ym-item" data-done="' + item.done + '">' +
+                    '<button type="button" class="ym-check" role="checkbox" aria-checked="' + item.done + '" aria-label="' + (item.done ? 'إلغاء تعليم ' : 'تعليم ') + h(item.title) + '" data-act="tick" data-m="' + m + '" data-id="' + item.id + '"><span aria-hidden="true">✓</span></button>' +
+                    '<div class="ym-item-main">' +
+                    (editing
+                        ? '<div class="ym-edit"><label class="ym-label" for="editText">تعديل المهمة</label><input id="editText" class="ym-input" value="' + h(ui.editText) + '"><div class="ym-edit-actions"><button type="button" class="ym-mini" data-act="saveedit" data-m="' + m + '" data-id="' + item.id + '">حفظ</button><button type="button" class="ym-mini" data-quiet="true" data-act="cancel">إلغاء</button></div></div>'
+                        : '<div class="ym-item-title">' + h(item.title) + '</div><div class="ym-item-meta"><span class="ym-tag">' + h(courseLabel(item.course)) + '</span>' + (item.kind === 'practical' ? '<span class="ym-tag" data-kind="practical">عملي</span>' : '') + '</div>') +
+                    (ui.deleting === item.id ? '<div class="ym-confirm"><span>تحذف المهمة دي؟</span><button type="button" class="ym-mini" data-danger="true" data-act="delyes" data-m="' + m + '" data-id="' + item.id + '">احذف</button><button type="button" class="ym-mini" data-quiet="true" data-act="cancel">إلغاء</button></div>' : '') +
+                    '</div>' +
+                    '<div class="ym-item-actions"><button type="button" class="ym-mini" data-quiet="true" data-act="edit" data-id="' + item.id + '" data-title="' + h(item.title) + '">تعديل</button><button type="button" class="ym-mini" data-quiet="true" data-act="del" data-id="' + item.id + '">حذف</button></div>' +
+                    '</li>';
+            }).join('') + '</ul>';
+
+        return '<section class="ym-card ym-day"><div class="ym-day-head"><div><div class="ym-card-title">مهام اليوم</div><div class="ym-day-date">' + wd + ' ' + d + ' ' + MONTHS[m - 1] + '</div></div>' +
+            '<div class="ym-day-nav"><button type="button" data-act="prevday">السابق</button><button type="button" data-act="nextday">التالي</button></div></div>' +
+            list +
+            '<div class="ym-add"><label class="ym-label" for="newTitle">مهمة جديدة</label><input id="newTitle" class="ym-input" placeholder="اكتب المهمة" value="' + h(ui.newTitle) + '">' +
+            '<div class="ym-tags">' + COURSES.map(function (c) {
+                return '<button type="button" class="ym-tagbtn" data-act="course" data-v="' + c.id + '" aria-pressed="' + (ui.newCourse === c.id) + '" data-active="' + (ui.newCourse === c.id) + '">' + c.label + '</button>';
+            }).join('') + '</div>' +
+            '<div class="ym-tags"><button type="button" class="ym-tagbtn" data-act="kind" data-v="theory" aria-pressed="' + (ui.newKind === 'theory') + '" data-active="' + (ui.newKind === 'theory') + '">نظري</button>' +
+            '<button type="button" class="ym-tagbtn" data-act="kind" data-v="practical" aria-pressed="' + (ui.newKind === 'practical') + '" data-active="' + (ui.newKind === 'practical') + '">عملي / فيديو</button></div>' +
+            '<button type="button" class="ym-add-btn" data-act="add">أضف لليوم</button></div></section>';
+    }
+
+    function leftHtml() {
+        var left = allItems().filter(function (x) { return !x.item.done; });
+        var groups = COURSES.map(function (c) {
+            return { label: c.label, rows: left.filter(function (x) { return x.item.course === c.id; }) };
+        }).filter(function (g) { return g.rows.length > 0; });
+        var html = '<section class="ym-card"><div class="ym-card-head"><div class="ym-card-title">اللي ناقص</div><div class="ym-card-value">' + left.length + ' مهمة</div></div>';
+        if (!groups.length) html += '<p class="ym-empty">كل حاجة معلّمة خلصت.</p>';
+        groups.forEach(function (g) {
+            html += '<div class="ym-group"><div class="ym-group-head"><b>' + g.label + '</b><span>' + g.rows.length + '</span></div><ul class="ym-list">';
+            g.rows.forEach(function (x) {
+                html += '<li class="ym-item"><button type="button" class="ym-check" role="checkbox" aria-checked="false" aria-label="تعليم ' + h(x.item.title) + '" data-act="tickany" data-m="' + x.m + '" data-id="' + x.item.id + '"><span aria-hidden="true">✓</span></button>' +
+                    '<div class="ym-item-main"><div class="ym-item-title">' + h(x.item.title) + '</div><div class="ym-item-meta"><span class="ym-tag">' + x.date + '</span>' + (x.item.kind === 'practical' ? '<span class="ym-tag" data-kind="practical">عملي</span>' : '') + '</div></div></li>';
+            });
+            html += '</ul></div>';
+        });
+        return html + '</section>';
+    }
+
+    function subjectsHtml() {
+        var st = stats();
+        var closest = st.filter(function (s) { return s.total > 0 && s.done > 0; }).sort(function (a, b) { return b.pct - a.pct; })[0];
+        var html = '<section class="ym-card"><div class="ym-card-head"><div class="ym-card-title">تقدم المواد</div><div class="ym-card-value">' + (closest ? 'الأقرب للخلاص: ' + closest.label : 'مفيش تقدم لسه') + '</div></div><div class="ym-subjects">';
+        st.forEach(function (s) {
+            html += '<div class="ym-subject" ' + (closest && closest.id === s.id ? 'data-closest="true"' : '') + '>' +
+                '<div class="ym-subject-head"><b>' + s.label + '</b><span><bdi>' + s.done + '/' + s.total + '</bdi> · ' + s.pct + '%</span></div>' +
+                '<div class="ym-bar-track"><span class="ym-bar-fill" style="width:' + s.pct + '%"></span></div>' +
+                '<div class="ym-subject-meta">' + (s.pracTotal > 0 ? '<span>عملي / فيديو: <bdi>' + s.pracDone + '/' + s.pracTotal + '</bdi></span>' : '<span>مفيش مهام عملي</span>') +
+                '<span>' + (s.lastDone ? 'آخر نشاط ' + fmtShort(s.lastDone) : 'مفيش نشاط') + '</span></div></div>';
+        });
+        return html + '</div><p class="ym-note" data-quiet="true">تغطية العملي بتتحسب من المهام اللي معلّمة «عملي / فيديو».</p></section>';
+    }
+
+    function exportHtml() {
+        var summary = summaryText();
+        var backup = JSON.stringify({ version: 1, year: YEAR, state: state }, null, 1);
+        var html = '<section class="ym-card"><div class="ym-card-head"><div class="ym-card-title">التصدير والنسخة الاحتياطية</div><div class="ym-card-value">قبل أي مسح</div></div>' +
+            '<p class="ym-note">ملخص الأسبوع، ونسخة كاملة من كل المهام والتواريخ والهدف.</p>' +
+            '<pre class="ym-pre">' + h(summary) + '</pre>' +
+            '<div class="ym-export-actions"><button type="button" class="ym-copy" data-act="copy" data-what="summary" data-label="انسخ ملخص الأسبوع">انسخ ملخص الأسبوع</button></div>' +
+            '<details class="ym-details"><summary>نسخة JSON كاملة</summary><pre class="ym-pre" dir="ltr">' + h(backup) + '</pre>' +
+            '<div class="ym-export-actions"><button type="button" class="ym-copy" data-act="copy" data-what="json" data-label="انسخ الـ JSON">انسخ الـ JSON</button></div></details>' +
+            '<p class="ym-note" data-quiet="true">التحميل كملف مش متاح من المتصفح هنا، فالنقل بيتم بالنسخ.</p></section>';
+
+        html += '<section class="ym-card"><div class="ym-card-head"><div class="ym-card-title">ابدأ من الأول</div><div class="ym-card-value">مسح كامل</div></div>' +
+            '<p class="ym-note">بيمسح كل حاجة: المهام، والتعلّم، وتواريخ الامتحانات، وهدف الأسبوع — والسنة تفضل فاضية تملأها من جديد. خد نسخة JSON الأول لو عايز تحتفظ باللي عملته.</p>';
+        if (ui.resetting) {
+            html += '<div class="ym-reset-confirm"><span>متأكد؟ المسح مينفعش يترجع.</span>' +
+                '<button type="button" class="ym-reset" data-act="resetyes">امسح كل حاجة</button>' +
+                '<button type="button" class="ym-mini" data-quiet="true" data-act="resetno">إلغاء</button></div>';
+        } else {
+            html += '<div class="ym-export-actions"><button type="button" class="ym-reset" data-act="reset">ابدأ من الأول</button></div>';
+        }
+        return html + '</section>';
+    }
+
+    function sideHtml() {
+        var html = '<aside class="ym-side"><div class="ym-brand"><span class="ym-mark">٢٧</span><div><div class="ym-brand-name">خطة السنة</div><div class="ym-brand-sub">2027</div></div></div>';
+        html += '<nav class="ym-nav" aria-label="أقسام الصفحة">' + [['dash', 'لوحة القيادة'], ['left', 'اللي ناقص'], ['subjects', 'المواد'], ['export', 'التصدير']].map(function (s) {
+            return '<button type="button" class="ym-nav-item" data-act="section" data-v="' + s[0] + '" aria-pressed="' + (state.section === s[0]) + '" data-active="' + (state.section === s[0]) + '">' + s[1] + '</button>';
+        }).join('') + '</nav>';
+        html += '<div class="ym-side-label">الشهر</div><nav class="ym-nav ym-nav-months" aria-label="اختيار الشهر">';
+        if (today.getFullYear() === YEAR) {
+            html += '<button type="button" class="ym-nav-item" data-act="pickday" data-m="' + (today.getMonth() + 1) + '" data-d="' + today.getDate() + '">اليوم</button>';
+        }
+        html += '<button type="button" class="ym-nav-item" data-act="month" data-v="0" aria-pressed="' + (state.scope === 0) + '" data-active="' + (state.scope === 0) + '">السنة كلها</button>';
+        html += MONTHS.map(function (name, i) {
+            var m = i + 1;
+            return '<button type="button" class="ym-nav-item" data-act="month" data-v="' + m + '" aria-pressed="' + (state.scope === m) + '" data-active="' + (state.scope === m) + '">' + name + '</button>';
+        }).join('');
+        html += '</nav><div class="ym-side-label">الوضع</div><div class="ym-theme" role="group" aria-label="وضع العرض">' +
+            [['auto', 'تلقائي'], ['light', 'فاتح'], ['dark', 'ليلي']].map(function (t) {
+                return '<button type="button" data-act="theme" data-v="' + t[0] + '" aria-pressed="' + (state.theme === t[0]) + '" data-active="' + (state.theme === t[0]) + '">' + t[1] + '</button>';
+            }).join('') + '</div>';
+        html += '<div class="ym-side-foot">العملي 19–24 ديسمبر · الفاينل من 2 يناير</div></aside>';
+        return html;
+    }
+
+    function render() {
+        var body = state.section === 'left' ? leftHtml() : state.section === 'subjects' ? subjectsHtml() : state.section === 'export' ? exportHtml() : dashHtml();
+        document.getElementById('app').innerHTML =
+            '<div class="ym-page"><header class="ym-head">' +
+            '<h1 class="ym-title">خريطة سنة 2027</h1>' +
+            '<p class="ym-fact">8 كورسات · العملي 19–24 ديسمبر · الفاينل من 2 يناير</p>' +
+            '<p class="ym-intro">أجندة السنة، خطة مراجعة الفاينل، وتتبّع يومي. علّم اللي خلّصته وهيتحسب في الخريطة على طول.</p>' +
+            '</header>' +
+            '<div class="ym-root"><div class="ym-shell">' + sideHtml() + '<main class="ym-main">' + body + '</main></div></div>' +
+            '<div class="ym-foot">المهام بتتحفظ على جهازك في المتصفح، ومش بتتبعت لحد. <span id="note">' + h(ui.note) + '</span></div></div>';
+        if (ui.editing) {
+            var el = document.getElementById('editText');
+            if (el) el.focus();
+        }
+    }
+
+    document.addEventListener('click', function (ev) {
+        var el = ev.target.closest('[data-act]');
+        if (!el) return;
+        var act = el.getAttribute('data-act');
+        var m = parseInt(el.getAttribute('data-m'), 10);
+        var id = el.getAttribute('data-id');
+        if (act === 'section') setState({ section: el.getAttribute('data-v') });
+        else if (act === 'month') pickMonth(parseInt(el.getAttribute('data-v'), 10));
+        else if (act === 'pickday') pickDay(m, parseInt(el.getAttribute('data-d'), 10));
+        else if (act === 'prevday') shiftDay(-1);
+        else if (act === 'nextday') shiftDay(1);
+        else if (act === 'tick' || act === 'tickany') toggle(m, id);
+        else if (act === 'edit') { ui.editing = id; ui.editText = el.getAttribute('data-title') || ''; ui.deleting = null; render(); }
+        else if (act === 'cancel') { ui.editing = null; ui.deleting = null; render(); }
+        else if (act === 'saveedit') saveEdit(m, id);
+        else if (act === 'del') { ui.deleting = id; ui.editing = null; render(); }
+        else if (act === 'delyes') removeItem(m, id);
+        else if (act === 'add') addItem();
+        else if (act === 'course') { ui.newCourse = el.getAttribute('data-v'); render(); }
+        else if (act === 'kind') { ui.newKind = el.getAttribute('data-v'); render(); }
+        else if (act === 'goal') setState({ goal: Math.max(state.goal + parseInt(el.getAttribute('data-d'), 10), 0) });
+        else if (act === 'distribute') distribute();
+        else if (act === 'reset') { ui.resetting = true; render(); }
+        else if (act === 'resetno') { ui.resetting = false; render(); }
+        else if (act === 'resetyes') resetAll();
+        else if (act === 'theme') { state.theme = el.getAttribute('data-v'); save(); applyTheme(); render(); }
+        else if (act === 'copy') copyText(el.getAttribute('data-what') === 'json' ? JSON.stringify({ version: 1, year: YEAR, state: state }, null, 1) : summaryText(), el);
+    });
+
+    document.addEventListener('input', function (ev) {
+        var el = ev.target;
+        if (el.id === 'newTitle') ui.newTitle = el.value;
+        else if (el.id === 'editText') ui.editText = el.value;
+    });
+
+    document.addEventListener('change', function (ev) {
+        var el = ev.target;
+        if (el.getAttribute && el.getAttribute('data-course')) {
+            var cid = el.getAttribute('data-course');
+            if (el.value) state.exams[cid] = el.value; else delete state.exams[cid];
+            save();
+            render();
+        }
+    });
+
+    document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' && ev.target.id === 'newTitle') { addItem(); }
+        if (ev.key === 'Enter' && ev.target.id === 'editText') {
+            var btn = document.querySelector('[data-act="saveedit"]');
+            if (btn) { saveEdit(parseInt(btn.getAttribute('data-m'), 10), btn.getAttribute('data-id')); }
+        }
+    });
+
+    applyTheme();
+    render();
+})();
+
+</script>
+</body>
+</html>
